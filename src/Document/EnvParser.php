@@ -40,9 +40,87 @@ final class EnvParser
             array_pop($lines);
         }
 
-        $entries = array_map($this->parseLine(...), $lines);
+        $entries = array_map($this->parseLine(...), $this->joinMultiline($lines, $eol));
 
         return new EnvDocument($entries, $eol, $hasBom, $trailingNewline);
+    }
+
+    /** Whether $text holds an unescaped $quote at or after $from. */
+    private static function closes(string $text, string $quote, int $from): bool
+    {
+        $length = strlen($text);
+
+        for ($i = $from; $i < $length; $i++) {
+            // Only a double-quoted value takes backslash escapes.
+            if ($quote === '"' && $text[$i] === '\\') {
+                $i++;
+
+                continue;
+            }
+
+            if ($text[$i] === $quote) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Join the physical lines of a value quoted across several of them, so the parser sees one
+     * logical assignment -- a PEM key or a JSON blob, which `.env` writers do produce.
+     *
+     * A `#` line inside such a value is part of the value and not a comment, which is why this
+     * runs before {@see parseLine()} rather than inside it. An opening quote that never closes is
+     * left alone: the lines stay as they were, and the doctor reports the malformed one, so a
+     * stray quote cannot swallow the rest of the file.
+     *
+     * @param list<string> $lines
+     *
+     * @return list<string>
+     */
+    private function joinMultiline(array $lines, string $eol): array
+    {
+        $joined = [];
+        $count = count($lines);
+
+        for ($i = 0; $i < $count; $i++) {
+            $line = $lines[$i];
+
+            if (preg_match(self::SETTER, $line, $matches) !== 1) {
+                $joined[] = $line;
+
+                continue;
+            }
+
+            $raw = ltrim($matches[4]);
+            $quote = $raw === '' ? '' : $raw[0];
+
+            // Only an opening quote with no closing quote after it can continue onto the next line.
+            if (($quote !== '"' && $quote !== "'") || self::closes($raw, $quote, 1)) {
+                $joined[] = $line;
+
+                continue;
+            }
+
+            $buffer = $line;
+            $closed = false;
+
+            for ($next = $i + 1; $next < $count; $next++) {
+                $buffer .= $eol . $lines[$next];
+
+                if (self::closes($lines[$next], $quote, 0)) {
+                    $i = $next;
+                    $closed = true;
+
+                    break;
+                }
+            }
+
+            $joined[] = $closed ? $buffer : $line;
+        }
+
+        return $joined;
     }
 
     private function parseLine(string $line): EntryInterface
@@ -57,11 +135,14 @@ final class EnvParser
         }
 
         if (preg_match(self::SETTER, $line, $m) === 1) {
+            [$value, $comment] = ValueFormatter::split($m[4]);
+
             return new Setter(
                 key: $m[3],
-                value: ValueFormatter::decode($m[4]),
+                value: $value,
                 export: $m[2] !== '',
                 original: $line,
+                comment: $comment,
             );
         }
 

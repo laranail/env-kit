@@ -21,6 +21,7 @@ use Simtabi\Laranail\EnvKit\Headless\Contracts\EnvKitInterface;
  * @method static EnvKit deleteKeys(list<string> $keys)
  * @method static bool keyExists(string $key)
  * @method static list<string> getKeys()
+ * @method static list<\Simtabi\Laranail\EnvKit\Headless\Document\Entry\Setter> getEntries()
  * @method static string getContent()
  *
  * @see EnvKit

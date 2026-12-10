@@ -32,7 +32,20 @@ trailing-newline. The result round-trips conformantly with `vlucas/phpdotenv`.
 Encoding rules (see `ValueFormatter`): values are quoted only when they must be
 (whitespace, `#`, quotes, `$`, backticks, backslash, or leading/trailing
 whitespace); a bare `=` does **not** force quoting. Double-quoted values escape
-`\" \\ \$ \n \r \t`.
+`\" \\ \$ \n \r \t`. Quoting on a `#` is what keeps a written value from reading
+back as a shorter value plus a comment.
+
+A setter also remembers its own trailing **`# comment`**, so rewriting the value keeps the note
+beside it. Only an untouched line renders byte-for-byte, so before the comment was modelled a
+write silently dropped it — and a round-trip test could not see that, because it never wrote.
+Quoting of a changed value is still re-derived from the rules above, so it may differ from the
+quoting the line had.
+
+A value **quoted across several physical lines** (a PEM key, a JSON blob) is joined before parsing
+and read as one value, and a `#` line inside one is part of the value rather than a comment. An
+opening quote that never closes is left as it was, so a stray quote cannot swallow the rest of the
+file; the doctor reports the malformed line. A rewritten multiline value is re-encoded as a single
+escaped line, which changes the bytes but not the value.
 
 ## The commit pipeline
 
