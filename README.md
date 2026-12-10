@@ -69,6 +69,7 @@ The hosted docs live at <https://opensource.simtabi.com/documentation/laranail/e
 - [Events](docs/events.md) — what is dispatched, and when.
 - [Notifications](docs/notifications.md) — who is told about a write, and how to switch it off.
 - [Extending](docs/extending.md) — write observers, doctor rules and custom drivers.
+- [Comparison](docs/comparison.md) — the 26 alternatives measured, and when one of them is the better dependency.
 - [Release](docs/release.md) — versioning, tags and how a release is cut.
 
 ### Reference
