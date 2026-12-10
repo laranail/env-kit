@@ -7,22 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
+### Added
 
-- **Writing a value deleted the `# comment` beside it.** A `Setter` carried no comment, and
-  `ValueFormatter::decode()` stripped an inline one from the raw line, so it existed nowhere once
-  parsed. An untouched line re-renders from its original bytes, which is why no round-trip test
-  caught it: the loss needed a *write*. `Setter` now carries the comment, and
-  `EnvDocument::withValue()`, `withExport()` and `renamed()` keep it. Quoting of a changed value is
-  still re-derived, so it may differ from the quoting the line had.
-- **A value quoted across several physical lines was not read as one value.** The parser split on
-  EOL and matched one line at a time, so a PEM key or a JSON blob in `.env` was lost — a regression
-  against `jackiedo/dotenv-editor`, which handles it. Such a value is now joined before parsing; a
-  `#` line inside one is part of the value, and an opening quote that never closes is left alone so
-  a stray quote cannot swallow the rest of the file.
-- **`Compat\DotenvEditor` did not list `getEntries()`** in its `@method` docblock, though its own
-  prose and `docs/tools/programmatic-api.md` both advertise it. The call always worked through
-  `__callStatic`; static analysis and IDEs could not see it.
+- **`docs/comparison.md`**, which banks the 26 competitor checkouts that had been sitting unrecorded
+  in `research/_src/`. Measured 2026-12-09 over 567 PHP files, with two controls on every sweep so a
+  zero is a reading rather than a broken search.
+
+  Three findings came out of it. **One of the 26 writes the file atomically** — `jobmetric` with
+  `rename()` and `LOCK_EX`; the rest, including the whole jackiedo lineage, call
+  `file_put_contents($path, $content)`, which truncates and rewrites in place, so an interrupted
+  write leaves an application that will not boot. **Five of the 26 are one package**: jackiedo plus
+  the `koel`, `vtmdev`, `alezhu` and `encodia` forks share its `buildTextContent()` internals and
+  the same four command files, so choosing among them is choosing a maintenance date. And **nothing
+  in the field has an audit log, a never-writable key tier or consistent secret masking** — 0, 1 and
+  1 package respectively.
+
+  The page also says plainly where env-kit is the wrong dependency: setting one key in a deploy
+  script is `imliam/laravel-env-set-command` at 222 lines, keys-under-review is `worksome/envy`, and
+  parsing is `vlucas/phpdotenv`, which is already installed.
 
 ### Changed
 
@@ -66,6 +68,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bumped `softprops/action-gh-release` to v3.0.5** in `release.yml`, pinned to the dereferenced
   commit `88b7839` rather than the annotated tag object, folding in laranail/env-kit#35 so the bump
   costs no CI run of its own.
+
+### Fixed
+
+- **Writing a value deleted the `# comment` beside it.** A `Setter` carried no comment, and
+  `ValueFormatter::decode()` stripped an inline one from the raw line, so it existed nowhere once
+  parsed. An untouched line re-renders from its original bytes, which is why no round-trip test
+  caught it: the loss needed a *write*. `Setter` now carries the comment, and
+  `EnvDocument::withValue()`, `withExport()` and `renamed()` keep it. Quoting of a changed value is
+  still re-derived, so it may differ from the quoting the line had.
+- **A value quoted across several physical lines was not read as one value.** The parser split on
+  EOL and matched one line at a time, so a PEM key or a JSON blob in `.env` was lost — a regression
+  against `jackiedo/dotenv-editor`, which handles it. Such a value is now joined before parsing; a
+  `#` line inside one is part of the value, and an opening quote that never closes is left alone so
+  a stray quote cannot swallow the rest of the file.
+- **`Compat\DotenvEditor` did not list `getEntries()`** in its `@method` docblock, though its own
+  prose and `docs/tools/programmatic-api.md` both advertise it. The call always worked through
+  `__callStatic`; static analysis and IDEs could not see it.
 
 ### Documentation
 
