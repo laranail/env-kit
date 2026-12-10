@@ -44,8 +44,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   can) the editor rendered real prompts with no TTY and `select()` threw
   `NonInteractiveValidationException: Required.` The test now enables the fallback itself.
 
-### Changed
-
 - **Test credentials are generated at run time.** Secrets and tokens in the tests come from
   `TestCredentials` instead of literals, which secret scanning reported as leaks. A guard test
   fails on any literal left behind. The `laranail/package-tools` floor is now `^0.1.10`, which
@@ -64,6 +62,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `composer style` runs the shared Pint config (`@pint`, i.e. `laranail-pint --test`). It ran a
   bare `pint --test`, which ignores `vendor/laranail/package-tools/pint.json` and so checked a
   different rule set from `composer pint`, `composer lint` and CI.
+
+- **Bumped `softprops/action-gh-release` to v3.0.5** in `release.yml`, pinned to the dereferenced
+  commit `88b7839` rather than the annotated tag object, folding in laranail/env-kit#35 so the bump
+  costs no CI run of its own.
+
+### Documentation
+
+- **Added `docs/getting-started.md`**, which the docs standard requires and which was missing: the
+  four cautious defaults (automatic backup, production guard, `protected_keys`, `hidden_keys`), a
+  first read and write, `auto_commit` staging, targeting another file, and the three commands to run
+  before trusting it with a real `.env`. The README's quick start pointed at the programmatic API
+  page for a walkthrough; it now points here.
+- **Added `docs/recipes/`** with four pages: keeping a comment on a key, storing a multiline value,
+  editing another environment file, and rotating a secret.
+- **The rotate-a-secret recipe records a sharp edge found while writing it.**
+  `laranail::env-kit.set KEY` with the value omitted does **not** prompt — the argument is optional
+  and defaults to `''`, so it writes an empty string and blanks the key. The page says so, and
+  points at `laranail::env-kit.edit` for entering a value without putting it in shell history.
+- **The README's `Documentation` section is now grouped `### Guides` / `### Reference` / `###
+  Recipes` lists**, as the laranail standard requires, in place of a single hosted-docs link.
 
 ## [0.1.0] - 2026-07-11
 
