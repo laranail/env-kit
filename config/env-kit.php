@@ -42,7 +42,11 @@ return [
     // Bounds on written keys/values (defence against accidental/abusive huge writes).
     'limits' => [
         'max_value_length' => 32768, // 32 KiB per value; null = unbounded
-        'max_key_length'   => 256,
+        // NOT ENFORCED YET. Measured 2026-12-09 on 3c6cbaa: nothing in src/ reads this, and
+        // nothing enforces a key length at all (`max_value_length` above is read, in
+        // EnvKitServiceProvider). Wiring it needs a configurator limit, a check on the write path
+        // and an exception, so it is left declared and recorded rather than removed.
+        'max_key_length' => 256,
     ],
 
     // Validation schema (Laravel-style rule specs). Feeds `env:validate` + EnvKit::validate().

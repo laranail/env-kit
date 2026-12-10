@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Writing a value deleted the `# comment` beside it.** A `Setter` carried no comment, and
+  `ValueFormatter::decode()` stripped an inline one from the raw line, so it existed nowhere once
+  parsed. An untouched line re-renders from its original bytes, which is why no round-trip test
+  caught it: the loss needed a *write*. `Setter` now carries the comment, and
+  `EnvDocument::withValue()`, `withExport()` and `renamed()` keep it. Quoting of a changed value is
+  still re-derived, so it may differ from the quoting the line had.
+- **A value quoted across several physical lines was not read as one value.** The parser split on
+  EOL and matched one line at a time, so a PEM key or a JSON blob in `.env` was lost — a regression
+  against `jackiedo/dotenv-editor`, which handles it. Such a value is now joined before parsing; a
+  `#` line inside one is part of the value, and an opening quote that never closes is left alone so
+  a stray quote cannot swallow the rest of the file.
+- **`Compat\DotenvEditor` did not list `getEntries()`** in its `@method` docblock, though its own
+  prose and `docs/tools/programmatic-api.md` both advertise it. The call always worked through
+  `__callStatic`; static analysis and IDEs could not see it.
+
+### Changed
+
+- **`config/env-kit.php`'s `limits.max_key_length` is marked as not enforced.** Measured
+  2026-12-09: nothing reads it, and nothing enforces a key length at all. It is left declared with
+  the measurement recorded beside it rather than removed; wiring it needs a configurator limit, a
+  check on the write path and an exception of its own.
+
 - **`laranail::env-kit.edit` with no terminal failed with `Required.`** With stdin not a
   terminal, laravel/prompts returns each prompt's default instead of asking, and the editor's
   menu has none, so the first `select()` threw `NonInteractiveValidationException: Required.`

@@ -108,7 +108,7 @@ final class EnvDocument
 
         foreach ($entries as $i => $entry) {
             if ($entry instanceof Setter && $entry->key === $key) {
-                $entries[$i] = new Setter($key, $value, $entry->export || $export, $entry->alwaysQuote);
+                $entries[$i] = new Setter($key, $value, $entry->export || $export, $entry->alwaysQuote, comment: $entry->comment);
                 $found = true;
                 break;
             }
@@ -128,7 +128,7 @@ final class EnvDocument
 
         foreach ($entries as $i => $entry) {
             if ($entry instanceof Setter && $entry->key === $key) {
-                $entries[$i] = new Setter($key, $entry->value, $export, $entry->alwaysQuote);
+                $entries[$i] = new Setter($key, $entry->value, $export, $entry->alwaysQuote, comment: $entry->comment);
                 break;
             }
         }
@@ -172,7 +172,7 @@ final class EnvDocument
 
         foreach ($entries as $i => $entry) {
             if ($entry instanceof Setter && $entry->key === $from) {
-                $entries[$i] = new Setter($to, $entry->value, $entry->export, $entry->alwaysQuote);
+                $entries[$i] = new Setter($to, $entry->value, $entry->export, $entry->alwaysQuote, comment: $entry->comment);
                 break;
             }
         }
